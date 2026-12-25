@@ -1,0 +1,128 @@
+{
+ "estado": "18 de 19 bocatomas cerradas. Se abre bocatoma del Canal de Mallarauco.",
+ "estado_fuente": "Fuente: DGA · Dato del 24 de diciembre, 12:00",
+ "canales": [
+  {
+   "name": "Canal Las Mercedes",
+   "date": "Muestra del 23 de diciembre, 17:25",
+   "vals": [
+    [
+     "Manganeso",
+     0.35,
+     0.2,
+     false
+    ],
+    [
+     "Cobre",
+     0.32,
+     0.2,
+     false
+    ],
+    [
+     "Hierro",
+     0.66,
+     5.0,
+     false
+    ],
+    [
+     "Aluminio",
+     1.17,
+     5.0,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Canal Esperanza Bajo",
+   "date": "Canal seco el 23 de diciembre. Última muestra: 22 de diciembre, 17:40",
+   "vals": [
+    [
+     "Manganeso",
+     3.26,
+     0.2,
+     false
+    ],
+    [
+     "Cobre",
+     0.17,
+     0.2,
+     false
+    ],
+    [
+     "Hierro",
+     0.14,
+     5.0,
+     false
+    ],
+    [
+     "Aluminio",
+     0.26,
+     5.0,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Canal Mallarauco",
+   "date": "Muestra del 23 de diciembre, 18:20",
+   "vals": [
+    [
+     "Manganeso",
+     0.07,
+     0.2,
+     false
+    ],
+    [
+     "Cobre",
+     0.01,
+     0.2,
+     false
+    ],
+    [
+     "Hierro",
+     0.03,
+     5.0,
+     false
+    ],
+    [
+     "Aluminio",
+     0.06,
+     5.0,
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Canal Lo Aguirre",
+   "date": "Muestra del 23 de diciembre, 19:40",
+   "vals": [
+    [
+     "Manganeso",
+     0.39,
+     0.2,
+     false
+    ],
+    [
+     "Cobre",
+     0.34,
+     0.2,
+     false
+    ],
+    [
+     "Hierro",
+     0.58,
+     5.0,
+     false
+    ],
+    [
+     "Aluminio",
+     1.09,
+     5.0,
+     false
+    ]
+   ]
+  }
+ ],
+ "revisado": "2026-12-25T16:07:44+00:00",
+ "error": null
+}

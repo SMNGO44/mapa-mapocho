@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapocho: riego y metales</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>body{margin:0;font:14px/1.45 system-ui;background:#fff;color:#17212b}header{padding:12px 16px}h1{font-size:19px;margin:0 0 4px}#map{height:58vh;min-height:340px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px}button{padding:7px 12px;border:1px solid #9aa7b2;background:#fff;border-radius:20px;cursor:pointer}button.on{background:#17212b;color:#fff}
+main{padding:0 16px 24px}.c{border:1px solid #d5dce2;border-left:8px solid;border-radius:6px;padding:8px 10px;margin:8px 0;cursor:pointer}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 10px}small{color:#53616d}i.d{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px}</style>
+<header><h1>Río Mapocho: agua de riego y metales</h1><div><b id="e">Cargando…</b> <small id="ef"></small></div><div id="av"></div><small><b>Sitio ciudadano, no oficial.</b></small><br>
+<small>Muestras de agua sin tratar, no de la llave. Color según el metal más excedido respecto de la norma de riego NCh 1333. Verde no significa autorizado para regar.
+<br><i class="d" style="background:#2e8b57;margin-left:0"></i>bajo el límite<i class="d" style="background:#e0a100"></i>hasta 2 veces<i class="d" style="background:#e46a14"></i>2 a 10<i class="d" style="background:#c62828"></i>más de 10<i class="d" style="background:#6b4fa0"></i>cifra aproximada de universidad</small></header>
+<nav></nav><div id="map"></div><main><h3 id="t"></h3><small id="w"></small><div class="g" id="l"></div><h3>Universidades</h3><div id="u"></div>
+<p><small>Fuentes: <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>, <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Laboratorio DGA</a>, <a href="https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/">Gobierno de Santiago</a>. Trazados: OpenStreetMap, pueden estar incompletos.</small></p></main>
+<script>(async()=>{
+const get=f=>fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
+let S,D;try{[S,D]=await Promise.all([get('fijo.json'),get('datos.json')])}catch(x){e.textContent='No se pudieron cargar los datos. Revisa https://www.gob.cl/reportemapocho/';return}
+const on="Punto aproximado sobre el trazado del canal. No es la coordenada oficial de la bocatoma.";
+const P=D.canales.map(c=>({...c,layer:'gob',src:'Reporte Mapocho (Gobierno)',pos:S.pos[c.name]||null,where:S.pos[c.name]?on:'Sin ubicación verificada',note:''})).concat(S.P);
+e.textContent=D.estado;ef.textContent=D.estado_fuente;
+const f=new Date(D.revisado),s=f.toLocaleString('es-CL',{timeZone:'America/Santiago'}),viejo=D.error||Date.now()-f>8*36e5;
+av.innerHTML=viejo?`<p style="background:#fde8b0;padding:8px;border-radius:6px"><b>Sin actualizar desde ${s}.</b> Revisa la <a href="https://www.gob.cl/reportemapocho/">fuente oficial</a>.</p>`:`<small>Última revisión automática: ${s} (hora de Chile). La fecha de cada muestra está en su ficha.</small>`;
+const T={gob:["Gobierno: último dato","Cifras de Reporte Mapocho, revisadas automáticamente. Los canales sin ubicación verificada aparecen solo en la lista."],dga:["DGA 7 y 9 dic (histórico)","Anterior al derrame del 19-12: NO describe el estado actual."],otro:["Universidad y Gob. de Santiago","Recopilación manual al 24-12. Fechas y métodos distintos; no comparables entre sí."]};
+const fmt=n=>n.toLocaleString('es-CL',{maximumFractionDigits:3});
+const col=p=>{if(!p.vals.length)return'#6b4fa0';const r=Math.max(...p.vals.map(v=>v[1]/v[2]));return r<=1?'#2e8b57':r<=2?'#e0a100':r<=10?'#e46a14':'#c62828'};
+const card=p=>`<b>${p.name}</b><br><small>${p.date} · ${p.src}</small><br>`+p.vals.map(v=>`${v[0]}: ${v[3]?'menos de ':''}${fmt(v[1])} mg/L (${v[1]>v[2]?fmt(Math.round(v[1]/v[2]*10)/10)+' veces el límite':'bajo el límite'})`).join('<br>')+(p.note?'<br>'+p.note:'')+`<br><small>${p.where}</small>`;
+const M=window.L?L.map('map'):null;let G;
+if(M){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(M);S.river.forEach(a=>L.polyline(a,{color:'#2b7bb9',weight:4,opacity:.7}).addTo(M));
+for(const[n,q]of Object.entries(S.canals))q.forEach(a=>L.polyline(a,{color:'#557',weight:2,dashArray:'5 4'}).bindTooltip(n).addTo(M));G=L.layerGroup().addTo(M)}
+else document.getElementById('map').textContent='No se pudo cargar el mapa. La lista de abajo sigue disponible.';
+function show(k){document.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));t.textContent=T[k][0];w.textContent=T[k][1];l.innerHTML='';if(G)G.clearLayers();const b=[];
+P.filter(p=>p.layer===k).forEach(p=>{let m;if(p.pos&&G){m=L.circleMarker(p.pos,{radius:11,color:'#fff',weight:2,fillColor:col(p),fillOpacity:1}).bindPopup(card(p)).bindTooltip(p.name,{permanent:true,direction:'top',offset:[0,-9]}).addTo(G);b.push(p.pos)}
+const d=document.createElement('div');d.className='c';d.style.borderLeftColor=col(p);d.innerHTML=card(p);d.onclick=()=>{if(m){M.setView(p.pos,13);m.openPopup();scrollTo({top:0,behavior:'smooth'})}};l.appendChild(d)});
+if(M)b.length?M.fitBounds(b,{padding:[60,60],maxZoom:12}):M.setView([-33.55,-70.8],10)}
+for(const k in T){const b=document.createElement('button');b.textContent=T[k][0];b.dataset.k=k;b.onclick=()=>show(k);document.querySelector('nav').appendChild(b)}
+u.innerHTML=S.U.map(x=>`<p><a href="${x[2]}">${x[0]}</a>: ${x[1]}</p>`).join('');show('gob')})();</script></html>
